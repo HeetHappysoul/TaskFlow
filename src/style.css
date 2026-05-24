@@ -1,0 +1,342 @@
+/* TaskFlow - Premium 3D Depth Aesthetic */
+
+:root {
+    --taskflow-red: #db4c3f;
+    --sidebar-bg: #fafafa;
+    --task-hover-bg: #fff;
+    --depth-transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #333;
+}
+
+/* Global Smooth Transitions */
+.nav-link, .task-item, .heatmap-day, .task-checkbox, .delete-btn, .btn {
+    transition: var(--depth-transition);
+}
+
+/* Custom Red Navbar */
+.navbar-brand-red {
+    background-color: var(--taskflow-red) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+    z-index: 1060;
+}
+
+/* Omni-Bar Styling */
+.omni-bar {
+    background-color: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+}
+
+.omni-bar:focus {
+    background-color: white;
+    color: #333;
+    outline: none;
+    box-shadow: none;
+}
+
+/* Sidebar Styling */
+.sidebar {
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid #f0f0f0;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.02);
+    z-index: 1040;
+}
+
+.nav-link {
+    color: #555;
+    font-size: 0.95rem;
+    padding: 10px 15px;
+    border-radius: 5px;
+}
+
+.nav-link:hover, .nav-link.active {
+    background-color: #eee;
+    color: #000;
+}
+
+/* Task Item Card with 3D Depth */
+.task-item {
+    padding: 14px 16px !important;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    border: 1px solid #f0f0f0 !important;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.task-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
+    z-index: 10;
+}
+
+.task-item.completed {
+    opacity: 0.6 !important;
+    box-shadow: none;
+    transform: none !important;
+}
+
+.task-item.completed .task-title {
+    text-decoration: line-through;
+    color: #888;
+}
+
+/* Checkbox Styling */
+.task-checkbox {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    margin-right: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.task-checkbox.checked {
+    background-color: #555;
+    border-color: #555;
+}
+
+.task-checkbox.checked::after {
+    content: "\F26E";
+    font-family: "bootstrap-icons";
+    color: white;
+    font-size: 12px;
+}
+
+/* Priority Visual Tiers */
+.task-item.priority-high-task { background-color: rgba(219, 76, 63, 0.08); border-left: 5px solid #db4c3f !important; }
+.task-item.priority-medium-task { background-color: rgba(235, 137, 9, 0.09); border-left: 5px solid #eb8909 !important; }
+.task-item.priority-low-task { background-color: rgba(36, 111, 224, 0.07); border-left: 5px solid #246fe0 !important; }
+
+/* Floating HUD Container - Hover Expansion Framework */
+#floatingHudContainer {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1050;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    
+    /* Default Closed Circle State Geometry */
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    padding: 0;
+    transition: width 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), border-radius 0.25s ease, padding 0.25s ease;
+}
+
+.hud-logo-icon-zone {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    color: #db4c3f; /* Brand Red Icon Color */
+}
+
+.hud-expandable-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    margin-left: 12px;
+    padding-right: 20px;
+    opacity: 0;
+    visibility: hidden;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+/* --- Pure CSS Hover Animation System --- */
+#floatingHudContainer:hover {
+    width: 340px; 
+    border-radius: 30px;
+    padding: 0 4px;
+}
+
+#floatingHudContainer:hover .hud-expandable-content-wrapper {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.12s;
+}
+
+.transition-all {
+    transition: width 0.4s ease, background-color 0.4s ease;
+}
+
+/* Analytics Heatmap UI */
+.analytics-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 65vh;
+    width: 100%;
+}
+
+.heatmap-card {
+    background: #ffffff;
+    border: 1px solid #f0f0f0;
+    border-radius: 16px; 
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
+    min-width: 520px;
+}
+
+.heatmap-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 450px;
+    margin-top: 20px;
+    justify-content: center;
+}
+
+.heatmap-day {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.heatmap-day:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Heatmap States */
+.day-perfect   { background-color: #2ea843; color: white; }
+.day-high      { background-color: rgba(46, 168, 67, 0.4); color: #1e6b2b; }
+.day-mediocre  { background-color: rgba(235, 137, 9, 0.2); color: #9c5b06; }
+.day-failed    { background-color: rgba(219, 76, 63, 0.15); color: #db4c3f; }
+.day-empty     { background-color: #f0f0f0; color: #666; }
+
+/* Weekly Trends Chart */
+.chart-container {
+    width: 100%;
+    max-width: 450px;
+    margin-top: 32px;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 24px;
+}
+.chart-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.chart-label {
+    width: 80px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #666;
+}
+.chart-bar-bg {
+    flex-grow: 1;
+    background: #f0f0f0;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 0 12px;
+}
+.chart-bar-fill {
+    height: 100%;
+    background: #2ea843;
+    border-radius: 6px;
+    transition: width 0.5s ease;
+}
+.chart-value {
+    width: 40px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* In-UI Day Detail Panel */
+.day-detail-panel {
+    width: 100%;
+    max-width: 450px;
+    margin-top: 20px;
+    padding: 14px 18px;
+    background-color: #fafafa;
+    border: 1px dashed #e0e0e0;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.about-card { max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+/* Premium Authentication UI Styles */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    border: 1px solid #f0f0f0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.dynamic-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.font-brand-spinner {
+    color: #db4c3f !important;
+}
+
+.tracking-wider {
+    letter-spacing: 0.1em;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.bg-brand-red {
+    background-color: #db4c3f !important;
+    border-color: #db4c3f !important;
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Phase 1</title>
+    <!-- Bootstrap v5.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+    <!-- Schedule Task Modal -->
+    <div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="scheduleModalLabel">Schedule Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="task-date" class="form-label">Date</label>
+                        <input type="date" id="task-date" class="form-control">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label for="task-time" class="form-label">Time</label>
+                            <input type="time" id="task-time" class="form-control">
+                        </div>
+                        <div class="col-6">
+                            <label for="taskDuration" class="form-label">Duration (hrs)</label>
+                            <input type="number" id="taskDuration" class="form-control" placeholder="e.g. 2" min="1">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label d-block">Set Priority</label>
+                        <div class="btn-group w-100" role="group" aria-label="Priority selection">
+                            <input type="radio" class="btn-check" name="priority" id="priority-low" value="Low" autocomplete="off">
+                            <label class="btn btn-outline-info" for="priority-low">Low</label>
+
+                            <input type="radio" class="btn-check" name="priority" id="priority-medium" value="Medium" autocomplete="off" checked>
+                            <label class="btn btn-outline-warning" for="priority-medium">Medium</label>
+
+                            <input type="radio" class="btn-check" name="priority" id="priority-high" value="High" autocomplete="off">
+                            <label class="btn btn-outline-danger" for="priority-high">High</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="save-task-btn" class="btn btn-primary">Save Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top navbar-brand-red py-2">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold d-flex align-items-center" href="#">
+                <i class="bi bi-check2-square me-2"></i> TaskFlow
+            </a>
+            <div class="flex-grow-1 mx-md-5 mx-2">
+                <input type="text" id="omni-bar" class="form-control omni-bar" placeholder="Add a task to 'Inbox', hit Enter" aria-label="Add a task">
+            </div>
+            <div class="d-none d-md-flex align-items-center text-white">
+                <button id="navLoginBtn" class="btn btn-outline-light btn-sm fw-bold px-3 me-2">Log In</button>
+                <div id="userProfileBadge" class="d-none align-items-center text-white fw-bold ms-2">
+                    <i class="bi bi-person-circle me-1"></i> <span id="loggedUserName" class="me-3"></span>
+                    <button id="navLogoutBtn" class="btn btn-sm btn-link text-white p-0 text-decoration-none fw-bold border-bottom border-white-50"><i class="bi bi-box-arrow-right me-1"></i>Log Out</button>
+                </div>
+                <a href="javascript:void(0)" id="helpBtn" class="text-white text-decoration-none ms-3" 
+                   data-bs-toggle="popover" 
+                   data-bs-trigger="click" 
+                   data-bs-html="true" 
+                   data-bs-placement="bottom"
+                   data-bs-content="<div class='p-2'><h6 class='fw-bold border-bottom pb-2 mb-3'>Quick Start Guide</h6><ul class='list-unstyled mb-3'><li class='mb-2'><i class='bi bi-1-circle me-2'></i>Type task name in Omni-Bar & hit Enter.</li><li class='mb-2'><i class='bi bi-2-circle me-2'></i>Select date, time & priority, then Save.</li><li><i class='bi bi-3-circle me-2'></i>Use sidebar to filter and manage flow.</li></ul><hr><p class='small text-muted mb-0 text-center'>Make your life simple with Task Flow</p><p class='small text-muted mb-0 text-center'>&copy; Task Flow 2026</p></div>">
+                    <i class="bi bi-question-circle"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-5 pt-3">
+        <div class="row min-vh-100">
+            <!-- Sidebar -->
+            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="sidebar d-flex flex-column p-3 bg-light h-100">
+                    <a href="#" id="inboxLink" class="nav-link mb-2 active"><i class="bi bi-inbox me-2"></i>Inbox</a>
+                    <a href="#" id="todayLink" class="nav-link mb-2"><i class="bi bi-calendar-event me-2"></i>Today</a>
+                    <a href="#" id="upcomingLink" class="nav-link mb-2"><i class="bi bi-calendar-lines me-2"></i>Upcoming</a>
+                    
+                    <a href="#" id="analyticsLink" class="nav-link mb-2"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+                    <a href="#" id="upcomingFeaturesLink" class="nav-link mb-2"><i class="bi bi-stars me-2"></i>Upcoming Features</a>
+                    <a href="#" id="aboutUsLink" class="nav-link mb-2"><i class="bi bi-info-circle me-2"></i>About Us</a>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div id="mainContentArea">
+                    <!-- Workspace will be dynamically injected here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Floating HUD Progress Bar -->
+    <div id="floatingHudContainer">
+        <div class="hud-logo-icon-zone d-flex align-items-center justify-content-center">
+            <i class="bi bi-sliders2-vertical hud-icon-graphic"></i>
+        </div>
+        <div class="hud-expandable-content-wrapper">
+            <span id="hudPercentageText" class="small fw-bold mb-1 text-muted">0% - Upcoming Pipeline Progress</span>
+            <div class="progress shadow-sm" style="height: 8px; width: 200px;">
+                <div id="hudProgressBar" class="progress-bar transition-all" role="progressbar" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModalContainer" class="d-none custom-modal-overlay">
+        <div class="custom-modal-card p-4 text-start">
+            <h4 class="fw-bold mb-2 text-dark"><i class="bi bi-shield-lock me-2 text-danger"></i>Account Login</h4>
+            <p class="text-muted small mb-4">Please sign in to your TaskFlow account to synchronize your cloud workspace tasks.</p>
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">Username</label>
+                <input type="text" id="loginUsernameInput" class="form-control" placeholder="Enter username">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-secondary">Password</label>
+                <input type="password" id="loginPasswordInput" class="form-control" placeholder="Enter password">
+            </div>
+            <div id="loginErrorMessage" class="text-danger small mb-3 d-none fw-semibold">❌ Invalid username or password. Please try again.</div>
+            <div class="d-flex justify-content-end gap-2">
+                <button id="closeLoginModalBtn" class="btn btn-light btn-sm fw-semibold border">Cancel</button>
+                <button id="submitLoginBtn" class="btn btn-danger btn-sm fw-bold px-4 bg-brand-red">Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database simulation loading overlay -->
+    <div id="dbLoadingOverlay" class="d-none dynamic-loading-overlay">
+        <div class="text-center">
+            <div class="spinner-border text-danger mb-3 font-brand-spinner" role="status" style="width: 3rem; height: 3rem;"></div>
+            <h5 class="fw-bold text-dark mb-1">Connecting to Secure Cloud Instance...</h5>
+            <p id="loadingStatusText" class="text-muted small text-uppercase tracking-wider">Synchronizing User Tables</p>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logoutConfirmationModal" class="d-none custom-modal-overlay">
+        <div class="custom-modal-card p-4 text-center">
+            <div class="mb-3 text-danger"><i class="bi bi-exclamation-triangle-fill fs-2"></i></div>
+            <h5 class="fw-bold text-dark mb-2">Confirm Account Sign Out</h5>
+            <p class="text-muted small mb-4">Are you sure you want to log out? A secure session teardown sequence will execute upon confirmation.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <button id="confirmLogoutNoBtn" class="btn btn-light btn-sm fw-semibold border px-4">No, Stay</button>
+                <button id="confirmLogoutYesBtn" class="btn btn-danger btn-sm fw-bold px-4 bg-brand-red">Yes, Log Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery v3.7 CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap v5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
